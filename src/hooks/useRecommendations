@@ -1,0 +1,36 @@
+// src/hooks/useRecommendations.js
+import { useEffect, useState } from "react";
+import { authRequest, getAccessToken } from "../services/authService";
+
+export const useRecommendations = () => {
+  const [recommendations, setRecommendations] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      if (!getAccessToken()) return;
+
+      try {
+        const response = await authRequest(() => {
+          const token = getAccessToken();
+          return fetch(`${process.env.REACT_APP_API_URL}/api/recommendations/`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+        });
+
+        const data = await response.json();
+        setRecommendations(data);
+      } catch (err) {
+        console.error("Erreur lors du chargement des recommandations:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRecommendations();
+  }, []);
+
+  return { recommendations, loading };
+};
